@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111222">
+  <title>Resumo financeiro · {{ mes_titulo }}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10111f;
+      --panel: #191a2d;
+      --panel-2: #202139;
+      --border: rgba(180, 185, 220, .14);
+      --text: #f4f4fb;
+      --muted: #a4a8c1;
+      --purple: #927cff;
+      --teal: #42d6c5;
+      --pink: #e84ca7;
+      --red: #ff7185;
+      --green: #57d6a0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 15% -15%, rgba(119, 84, 227, .2), transparent 42%), var(--bg);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 19px clamp(18px, 4vw, 56px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 18, 34, .78);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: .04em; }
+    .brand-mark {
+      display: grid; width: 36px; height: 36px; place-items: center;
+      border-radius: 12px; color: white; font-weight: 900;
+      background: linear-gradient(145deg, #a28aff, #654de0);
+      box-shadow: 0 8px 28px rgba(121, 95, 239, .3);
+    }
+    .brand small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+    .month-pill, .secure-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+      border: 1px solid var(--border); border-radius: 999px; color: #dcd9ff;
+      background: rgba(146, 124, 255, .1); font-size: 12px; white-space: nowrap;
+    }
+    .secure-pill { color: #9fe6cb; background: rgba(58, 201, 145, .08); }
+    main { width: min(1440px, 100%); margin: 0 auto; padding: 32px clamp(16px, 4vw, 56px) 50px; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 5px; color: var(--teal); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .card, .metric {
+      border: 1px solid var(--border); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(34, 35, 59, .96), rgba(24, 25, 43, .98));
+      box-shadow: 0 16px 44px rgba(0, 0, 0, .14);
+    }
+    .metric { min-height: 139px; padding: 18px 19px; }
+    .metric-label { display: flex; align-items: center; gap: 9px; color: #d3d4e4; font-size: 13px; }
+    .metric-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 9px; color: var(--purple); background: rgba(146, 124, 255, .13); font-size: 15px; }
+    .metric-value { display: block; margin-top: 13px; font-size: clamp(20px, 2.25vw, 27px); font-weight: 760; letter-spacing: -.035em; }
+    .metric-note { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .metric.expenses .metric-icon { color: var(--pink); background: rgba(232, 76, 167, .13); }
+    .metric.balance .metric-icon { color: var(--teal); background: rgba(66, 214, 197, .12); }
+    .metric.balance.negative .metric-value { color: var(--red); }
+    .metric.invested .metric-icon { color: #63b7ff; background: rgba(78, 167, 255, .13); }
+    .investment-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      margin-top: 15px; padding: 17px 20px;
+      border: 1px solid rgba(66, 214, 197, .22); border-radius: 16px;
+      background: linear-gradient(100deg, rgba(41, 153, 147, .12), rgba(146, 124, 255, .09));
+    }
+    .investment-title { display: flex; align-items: center; gap: 11px; }
+    .investment-title strong { display: block; font-size: 14px; }
+    .investment-title span { display: block; color: var(--muted); font-size: 12px; }
+    .investment-result { color: var(--teal); font-size: 20px; font-weight: 750; white-space: nowrap; }
+    .charts { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr); gap: 16px; margin-top: 18px; }
+    .bottom-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 16px; margin-top: 17px; align-items: stretch; }
+    .card { padding: 19px 20px; min-width: 0; }
+    .card-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+    h2 { margin: 0; font-size: 16px; letter-spacing: -.015em; }
+    .card-caption { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .chart { min-height: 300px; }
+    .transactions { margin-top: 0; overflow: hidden; }
+    .table-wrap { overflow-x: auto; margin: 14px -4px -4px; }
+    .table-actions { display: flex; align-items: center; gap: 8px; }
+    .table-toggle { padding: 8px 11px; border: 1px solid rgba(146, 124, 255, .35); border-radius: 999px; color: #fff; background: rgba(146, 124, 255, .16); font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+    .table-toggle:hover { border-color: var(--purple); background: rgba(146, 124, 255, .28); }
+    .table-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; text-align: left; }
+    th { padding: 11px 13px; color: #aeb1c9; background: rgba(143, 147, 190, .08); font-size: 11px; font-weight: 600; }
+    td { padding: 13px; border-bottom: 1px solid var(--border); color: #ececf5; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .expense-name { font-weight: 650; }
+    .expense-description { display: block; max-width: 260px; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .category-pill { display: inline-flex; padding: 4px 9px; border: 1px solid var(--border); border-radius: 99px; color: #d7d5ff; background: rgba(146, 124, 255, .09); font-size: 11px; white-space: nowrap; }
+    .category-pill.investimento { color: #a8d7ff; background: rgba(78, 167, 255, .1); }
+    .amount { font-weight: 700; white-space: nowrap; }
+    .empty-state { padding: 50px 15px; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .footnote { display: flex; justify-content: space-between; gap: 14px; margin-top: 17px; color: #8589a6; font-size: 11px; }
+    .footnote a { color: #aaa1ff; text-decoration: none; }
+    @media (max-width: 980px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .charts, .bottom-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 580px) {
+      .topbar { padding: 14px 16px; } .brand { font-size: 13px; } .secure-pill { display: none; }
+      main { padding-top: 24px; } .page-heading { align-items: start; flex-direction: column; }
+      .metrics { gap: 10px; } .metric { min-height: 125px; padding: 14px; }
+      .metric-value { font-size: 19px; } .investment-strip { align-items: start; flex-direction: column; }
+      .card { padding: 16px 13px; } .charts, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+      .footnote { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">D</span><span>DESPESAS<span style="color:#a895ff">+</span><small>PAINEL FINANCEIRO PESSOAL</small></span></div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="month-pill">◷ {{ mes_titulo }}</span><span class="secure-pill">● Acesso temporário</span></div>
+  </header>
+
+  <main>
+    <section class="page-heading">
+      <div><p class="eyebrow">Fechamento mensal</p><h1>Seu dinheiro, em perspectiva.</h1><p class="subtitle">Acompanhe seus gastos e investimentos de {{ mes_titulo }}.</p></div>
+    </section>
+
+    <section class="metrics" aria-label="Indicadores financeiros do mês">
+      <article class="metric expenses"><div class="metric-label"><span class="metric-icon">↘</span>Despesas do mês</div><strong class="metric-value">{{ total_gasto }}</strong><span class="metric-note">{{ quantidade_gastos }} despesa(s), sem contar investimentos</span></article>
+      <article class="metric"><div class="metric-label"><span class="metric-icon">＋</span>Salário do mês</div><strong class="metric-value">{{ salario }}</strong><span class="metric-note">Valor cadastrado para {{ mes_ano }}</span></article>
+      <article class="metric balance{% if saldo_negativo %} negative{% endif %}"><div class="metric-label"><span class="metric-icon">◈</span>Saldo disponível</div><strong class="metric-value">{{ saldo }}</strong><span class="metric-note">Salário menos despesas e aportes</span></article>
+      <article class="metric invested"><div class="metric-label"><span class="metric-icon">↗</span>Investido no mês</div><strong class="metric-value">{{ valor_investido }}</strong><span class="metric-note">Acumulado até {{ mes_ano }}: {{ valor_investido_acumulado }}</span></article>
+    </section>
+
+    <section class="investment-strip" aria-label="Rendimento CDI estimado">
+      <div class="investment-title"><span class="metric-icon" style="color:var(--teal);background:rgba(66,214,197,.12)">◌</span><div><strong>Rendimento CDI estimado</strong><span>{% if data_taxa_cdi %}Aportes deste mês, acumulados até {{ data_taxa_cdi }} · bruto, antes de impostos e taxas{% else %}Estimativa indisponível; os dados de gastos continuam atualizados{% endif %}</span></div></div>
+      <strong class="investment-result">{{ rendimento_cdi }}</strong>
+    </section>
+
+    <section class="charts" aria-label="Gráficos do mês">
+      <article class="card"><div class="card-heading"><div><h2>Despesas por categoria</h2><p class="card-caption">Cinco maiores categorias · valor e participação nas despesas</p></div><span class="month-pill">{{ mes_ano }}</span></div><div class="chart">{{ grafico_categorias|safe }}</div></article>
+      <article class="card"><div class="card-heading"><div><h2>Destino do salário</h2><p class="card-caption">Despesas, investimentos e saldo disponível</p></div></div><div class="chart">{{ grafico_distribuicao_salario|safe }}</div></article>
+    </section>
+
+    <section class="bottom-grid" aria-label="Lançamentos e evolução dos investimentos">
+      <article class="card"><div class="card-heading"><div><h2>Projeção de aportes e CDI</h2><p class="card-caption">12 meses a partir de {{ mes_ano }} · aporte mensal projetado: {{ aporte_mensal_projetado }}{% if data_taxa_projecao %} · CDI consultado em {{ data_taxa_projecao }}{% endif %}</p></div></div><div class="chart">{{ grafico_investimentos|safe }}</div><p class="card-caption">A projeção repete o último aporte mensal registrado, considera cada aporte no início do mês e mantém a taxa CDI consultada constante. Linha cinza: principal. Linha verde: principal + rendimento bruto estimado, sem impostos ou taxas.</p></article>
+      <section class="card transactions" aria-label="Lançamentos do mês">
+      <div class="card-heading"><div><h2>Lançamentos recentes</h2><p class="card-caption">{% if quantidade_lancamentos > 5 %}Exibindo 5 de {{ quantidade_lancamentos }} registros de {{ mes_titulo }}{% else %}{{ quantidade_lancamentos }} registro(s) de {{ mes_titulo }}{% endif %}</p></div><div class="table-actions">{% if quantidade_lancamentos > 5 %}<button id="toggle-transactions" class="table-toggle" type="button" aria-controls="transactions-table" aria-expanded="false" data-total="{{ quantidade_lancamentos }}" onclick="alternarLancamentos()">Ver todos ({{ quantidade_lancamentos }})</button>{% endif %}<span class="month-pill">{{ quantidade_lancamentos }} no mês</span></div></div>
+      {% if sem_gastos %}
+        <div class="empty-state"><strong>Nenhum gasto registrado neste mês</strong>Quando você registrar uma despesa, ela aparecerá aqui.</div>
+      {% else %}
+        <div class="table-wrap"><table id="transactions-table"><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th style="text-align:right">Valor</th></tr></thead><tbody>
+          {% for gasto in linhas_gastos %}
+            <tr{% if loop.index > 5 %} class="additional-row" hidden{% endif %}><td><span class="expense-name">{{ gasto.nome }}</span><span class="expense-description">{{ gasto.descricao }}</span></td><td><span class="category-pill {{ gasto.categoria_css }}">{{ gasto.categoria }}</span></td><td>{{ gasto.data }}</td><td class="amount" style="text-align:right">{{ gasto.valor }}</td></tr>
+          {% endfor %}
+        </tbody></table></div>
+      {% endif %}
+      </section>
+    </section>
+
+    <footer class="footnote"><span>Valores consultados do seu registro financeiro · Fuso horário: America/Sao_Paulo</span><span>Investimentos são aportes, não despesas. O CDI é estimado com taxas históricas e valores brutos.</span></footer>
+  </main>
+  <script>
+    function alternarLancamentos() {
+      const botao = document.getElementById("toggle-transactions");
+      const expandir = botao.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(".additional-row").forEach((linha) => {
+        linha.hidden = !expandir;
+      });
+      botao.setAttribute("aria-expanded", String(expandir));
+      botao.textContent = expandir ? "Mostrar menos" : `Ver todos (${botao.dataset.total})`;
+    }
+  </script>
+</body>
+</html>

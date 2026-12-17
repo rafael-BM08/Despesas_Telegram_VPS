@@ -1,0 +1,19 @@
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+
+# Python e testes
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+tests/dashboard_preview.html
+
+# Ferramentas e sistema
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

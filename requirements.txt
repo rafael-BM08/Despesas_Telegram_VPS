@@ -1,0 +1,13 @@
+# Dependências planejadas; versões serão fixadas durante a implementação.
+fastapi
+langchain
+langchain-openai
+psycopg[binary]
+pydantic
+pandas
+plotly
+jinja2
+httpx
+python-dotenv
+pytest
+

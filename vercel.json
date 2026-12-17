@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" }
+  ],
+  "schedules": {
+    "resumo-fechamento-mensal": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Sao_Paulo",
+      "path": "/api/cron/monthly",
+      "requestMethod": "GET"
+    }
+  }
+}
