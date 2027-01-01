@@ -1,7 +1,19 @@
 # Segredos e configurações locais
 .env
 .env.*
+*.env
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.secret
+
+# Bancos de dados locais
+*.db
+*.sqlite
+*.sqlite3
 
 # Python e testes
 __pycache__/
@@ -9,9 +21,15 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
 tests/dashboard_preview.html
 
-# Ferramentas e sistema
+# Deploy, ferramentas e sistema
+.vercel/
 .idea/
 .vscode/
 *.log
